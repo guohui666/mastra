@@ -1,12 +1,11 @@
-import { closeReason } from '../../boards/board-events.js';
-import type { BoardEventFacts } from '../../boards/board-events.js';
+import { closeReason } from '@internal/factory-contract';
+import type { BoardEventFacts, FactoryLinearRuleContext, FactoryRuleDecision } from '@internal/factory-contract';
 import {
   boardEventHandlers,
   boardForWorkItem,
   eventBoardId,
   isTerminalWorkItem,
   rulePhaseField,
-  withBoardClosure,
   withIntakeTarget,
 } from '../../boards/index.js';
 import type { BoardRegistry } from '../../boards/index.js';
@@ -14,7 +13,6 @@ import { toBoardSource } from '../../boards/project-boards.js';
 import type { ProjectBoardSource } from '../../boards/project-boards.js';
 import { recordIntakeEvent } from '../../metrics/intake.js';
 import { commitObservedChange, deploymentOwnsEvent, routeEventDecision, selectEventRule, withoutRouteEvent } from '../../rules/event-rules.js';
-import type { FactoryLinearRuleContext, FactoryRuleDecision } from '../../rules/types.js';
 import { assertFactoryDecisionTarget, validateFactoryRuleDecisions } from '../../rules/validation.js';
 import type { StoredBoardScope } from '../../storage/domains/boards/base.js';
 import type { FactoryProjectsStorage } from '../../storage/domains/projects/base.js';
@@ -184,7 +182,6 @@ export class LinearRules {
             },
             board: boardForWorkItem(relatedItem),
             itemRevision: relatedItem.revision,
-            ...withBoardClosure(this.#boards(input), relatedItem),
             ...rulePhaseField(this.#boards(input), relatedItem),
           }
         : {}),
@@ -195,9 +192,7 @@ export class LinearRules {
     const boardEvent = boardEventFor(context);
     if (boardEvent) context.boardEvent = boardEvent;
 
-    const ownedByDeployment = deploymentOwnsEvent(
-      this.options.linearRules,
-      boardEventHandlers(this.#boards(input), eventBoardId(context), 'linear'),
+    const ownedByDeployment = deploymentOwnsEvent(boardEventHandlers(this.#boards(input), eventBoardId(context), 'linear'),
       context.event,
     );
     const rule = selectEventRule(

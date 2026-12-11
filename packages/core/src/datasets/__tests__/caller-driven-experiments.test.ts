@@ -86,7 +86,7 @@ async function setup(
       if (!opts?.agent) throw new Error('Agent not found');
       return opts.agent;
     }),
-    getScorerById: vi.fn().mockImplementation((id: string) => opts?.scorers?.find(s => s.id === id) ?? null),
+    listScorers: vi.fn().mockReturnValue({ ...opts?.scorers }),
     getWorkflowById: vi.fn(),
     getWorkflow: vi.fn(),
   } as unknown as Mastra;
@@ -544,6 +544,32 @@ describe('runExperimentItem (mode 2: caller drives loop, Mastra runs items)', ()
 
     const listed = await ds.listExperimentResults({ experimentId });
     expect(listed.results).toHaveLength(1);
+  });
+
+  it('scores an agent target against the agent run span so the trace lists them', async () => {
+    const agent = {
+      ...createMockAgent('unused'),
+      generate: vi.fn().mockResolvedValue({ text: 'agent answer', traceId: 'trace-1', spanId: 'span-1' }),
+    } as unknown as Agent;
+    const scorer = createMockScorer('accuracy', 0.75);
+    const { ds, itemIds, scoresStorage } = await setup(THREE_ITEMS, { agent, scorers: [scorer] });
+    const { experimentId } = await ds.createExperiment({
+      targetType: 'agent',
+      targetId: 'test-agent',
+      scorers: ['accuracy'],
+    });
+
+    await ds.runExperimentItem({ experimentId, itemId: itemIds[0]! });
+
+    expect(scorer.run).toHaveBeenCalledWith(
+      expect.objectContaining({ targetTraceId: 'trace-1', targetSpanId: 'span-1' }),
+    );
+    const bySpan = await scoresStorage.listScoresBySpan({
+      traceId: 'trace-1',
+      spanId: 'span-1',
+      pagination: { page: 0, perPage: 10 },
+    });
+    expect(bySpan.scores.map(s => s.scorerId)).toEqual(['accuracy']);
   });
 
   it("forwards the dataset item's expectedTrajectory to scorers", async () => {

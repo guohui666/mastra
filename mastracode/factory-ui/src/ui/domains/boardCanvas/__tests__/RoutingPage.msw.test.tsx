@@ -7,7 +7,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { server } from '../../../../../e2e/ui/msw-server';
-import { renderWithProviders, waitForMutationsIdle } from '../../../../../e2e/ui/render';
+import { renderWithProviders, TEST_BASE_URL, waitForMutationsIdle } from '../../../../../e2e/ui/render';
 import { queryKeys } from '../../../../api/keys';
 import type {
   IntakeDecisionInfo,
@@ -42,10 +42,6 @@ function order(fields: Partial<IntakeOrderResponse> = {}): IntakeOrderResponse {
       { boardKey: 'release', name: 'Release Preview' },
     ],
     origin: 'explicit',
-    evaluator: 'intake-order',
-    evaluatorSource: 'project',
-    projectEvaluator: 'intake-order',
-    comparison: { compared: 0, differing: 0, notRouted: 0 },
     canEdit: true,
     ...fields,
   };
@@ -76,7 +72,6 @@ function serveDryRun(boards: IntakeDryRunResponse['boards'] = []) {
   server.use(
     http.post(`${PROJECT_URL}/intake/dry-run`, () =>
       HttpResponse.json({
-        evaluator: 'intake-order',
         sampled: 200,
         boards,
         notRouted: [],
@@ -157,7 +152,7 @@ describe('Routing page: the intake order', () => {
     const pulls = rule({ name: 'Pull requests', on: ['pull_request.opened'] });
     const releases = rule({
       name: 'Releases',
-      target: { boardKey: 'release', phaseKey: null, joinClosedIssue: false, moveToBoardKey: null },
+      target: { boardKey: 'release', phaseKey: null, moveToBoardKey: null },
     });
     serveRules({ rules: [bugs, everything, pulls, releases] });
     serveDryRun([
@@ -269,7 +264,7 @@ describe('Routing page: the intake order', () => {
       await moveWorkLater();
 
       expect(boardNames()).toEqual(['Release Preview', 'Work']);
-      expect(screen.getByText('Not saved yet. The comparison is for the saved order.')).toBeVisible();
+      expect(screen.getByText('Not saved yet.')).toBeVisible();
       expect(screen.getByText('Order not saved')).toBeVisible();
     });
 
@@ -418,20 +413,15 @@ describe('Routing page: the intake order', () => {
     expect(screen.queryByRole('button', { name: 'Route again' })).not.toBeInTheDocument();
   });
 
-  it('given an order still worked out from the old route list, then the page says so and how many cards it would move', async () => {
+  it('given an order still worked out from the rules, then the page says so', async () => {
     serveRules({ rules: [] });
-    serveOrder(
-      order({ origin: 'derived', evaluator: 'route-list', comparison: { compared: 50, differing: 4, notRouted: 1 } }),
-    );
+    serveOrder(order({ origin: 'derived' }));
     renderRouting();
 
-    expect(await screen.findByText('Worked out from the old route list until someone saves an order.')).toBeVisible();
     expect(
-      screen.getByText(
-        'Of the last 50 cards, 4 would land on another board than with the old route list, 1 of them Not routed.',
-      ),
+      await screen.findByText('Worked out from the order of the rules until someone saves an order.'),
     ).toBeVisible();
-    expect(screen.getByText('Intake still files cards by the old route list.')).toBeVisible();
+    expect(screen.queryByText(/old route list/)).not.toBeInTheDocument();
   });
 
   it('when + Rule is clicked, then a new rule for the open board opens through the URL', async () => {
@@ -455,6 +445,89 @@ describe('Routing page: the intake order', () => {
       'href',
       '/factories/fp-1/work?label=bug&sort=created-newest',
     );
+  });
+
+  it('given the intake order fails first, when it loads, then a rule opened from the URL keeps its unsaved edit as the order reloads', async () => {
+    const everything = rule({ name: 'Everything' });
+    serveRules({ rules: [everything] });
+    let failing = true;
+    server.use(
+      http.get(`${PROJECT_URL}/intake-order`, () =>
+        failing ? HttpResponse.json({ error: 'boom' }, { status: 500 }) : HttpResponse.json(order()),
+      ),
+    );
+    const user = userEvent.setup();
+    const { client } = renderRouting(`${ROUTING}?rule=${everything.id}`);
+
+    expect(await screen.findByText('The intake order didn’t load.')).toBeVisible();
+    // The rule's side panel waits for the page, so nothing is edited on a page about to be replaced.
+    expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument();
+
+    failing = false;
+    await client.invalidateQueries({ queryKey: queryKeys.intakeOrder('fp-1') });
+    await user.type(await screen.findByRole('textbox', { name: 'Name' }), '!');
+    await client.invalidateQueries({ queryKey: queryKeys.intakeOrder('fp-1') });
+    await waitForMutationsIdle(client);
+
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Everything!');
+  });
+});
+
+describe('Routing page: the sources', () => {
+  const BINDINGS_URL = `${TEST_BASE_URL}/web/intake/bindings`;
+  /** The page draws its frame anew once the order loads, so the sources are read from the loaded page. */
+  const findSources = async () => {
+    await screen.findByRole('list', { name: 'Boards in intake order' });
+    return within(screen.getByRole('region', { name: 'Sources' }));
+  };
+
+  it('while the bound trackers load, then no lane says no source is connected, and the sources show once they do', async () => {
+    serveRules({ rules: [] });
+    const bindings = deferred();
+    onTestFinished(bindings.resolve);
+    server.use(
+      http.get(BINDINGS_URL, async () => {
+        await bindings.promise;
+        return HttpResponse.json({ bindings: [] });
+      }),
+    );
+    renderRouting();
+
+    const sources = await findSources();
+    expect(sources.getByRole('listitem', { name: 'Issue opened' })).toBeVisible();
+    expect(sources.queryAllByText('No source connected')).toHaveLength(0);
+
+    bindings.resolve();
+    expect(await within(sources.getByRole('listitem', { name: 'Issue opened' })).findByText('GitHub')).toBeVisible();
+  });
+
+  it('when the bound trackers fail to load, then the repository still shows as a source and the column says the rest didn’t load', async () => {
+    serveRules({ rules: [] });
+    server.use(http.get(BINDINGS_URL, () => HttpResponse.json({ error: 'unavailable' }, { status: 500 })));
+    renderRouting();
+
+    const sources = await findSources();
+    for (const lane of ['Issue opened', 'Pull request opened']) {
+      expect(await within(sources.getByRole('listitem', { name: lane })).findByText('GitHub')).toBeVisible();
+    }
+    expect(await sources.findByText('Some sources didn’t load.')).toBeVisible();
+    expect(sources.queryAllByText('No source connected')).toHaveLength(0);
+  });
+
+  it('given no repository and no bound tracker, when the sources load, then each lane says no source is connected', async () => {
+    serveRules({ rules: [] });
+    server.use(
+      http.get(`${TEST_BASE_URL}/web/factory/projects`, () =>
+        HttpResponse.json({
+          projects: [{ id: 'fp-1', name: 'Acme Factory', autoRunEnabled: false, repositories: [] }],
+        }),
+      ),
+    );
+    renderRouting();
+
+    const sources = await findSources();
+    await waitFor(() => expect(sources.getAllByText('No source connected')).toHaveLength(2));
+    expect(sources.queryByText('Some sources didn’t load.')).not.toBeInTheDocument();
   });
 });
 
@@ -568,8 +641,10 @@ describe('Routing page: Not routed', () => {
     serveRules({ rules: [] });
     renderRouting();
 
+    // The page draws its frame anew once the order loads, so the card is read from the loaded page.
+    await screen.findByRole('list', { name: 'Boards in intake order' });
     expect(
-      await within(await screen.findByRole('region', { name: 'Not routed' })).findByText(
+      await within(screen.getByRole('region', { name: 'Not routed' })).findByText(
         'Every new issue and pull request found a board.',
       ),
     ).toBeVisible();
@@ -595,6 +670,26 @@ describe('Routing page: Not routed', () => {
 
     expect(await screen.findByText('More waiting')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Load more' })).toBeVisible();
+  });
+
+  it('when Load more fails, then the card says the items didn’t load', async () => {
+    serveRules({ rules: [] });
+    server.use(
+      http.get(`${PROJECT_URL}/intake/not-routed`, ({ request }) =>
+        new URL(request.url).searchParams.get('cursor')
+          ? HttpResponse.json({ error: 'internal', message: 'Boom' }, { status: 500 })
+          : HttpResponse.json({
+              notRouted: [decision({ id: 'd-1', title: 'Crash on start' })],
+              nextCursor: 'c-1',
+              canEdit: true,
+            } satisfies IntakeNotRoutedResponse),
+      ),
+    );
+    const user = userEvent.setup();
+    renderRouting(`${ROUTING}#not-routed`);
+
+    await user.click(await screen.findByRole('button', { name: 'Load more' }));
+    expect(await screen.findByText('Items not routed didn’t load.')).toBeVisible();
   });
 
   it('when routing again fails, then it says why', async () => {

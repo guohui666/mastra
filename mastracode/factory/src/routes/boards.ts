@@ -13,9 +13,8 @@ import { registerApiRoute } from '@mastra/core/server';
 import type { Context } from 'hono';
 import { BoardWriteError, BoardWrites, issueMessage } from '../boards/board-writes.js';
 
-import type { BoardWriter } from '../boards/board-writes.js';
-import type { ProjectBoardCache } from '../boards/project-boards.js';
-import { codeBehaviourOf } from '../boards/stored-board.js';
+import type { BoardWriter, BoardWritesDeps } from '../boards/board-writes.js';
+import { codeBehaviourOf, grantedTools } from '../boards/stored-board.js';
 import type { AuditEmitter } from '../storage/domains/audit/domain.js';
 import type { StoredBoardScope, StoredBoardsStorage } from '../storage/domains/boards/base.js';
 import type { FactoryProjectsStorage } from '../storage/domains/projects/base.js';
@@ -26,15 +25,12 @@ import { loose, Route } from './route.js';
 
 export interface BoardRoutesDeps extends RouteDependencies {
   audit: AuditEmitter;
-  projects: FactoryProjectsStorage;
+  projects: Pick<FactoryProjectsStorage, 'ensureReady' | 'get'>;
   /** Read to refuse edits that would strand cards. */
   workItems: Pick<WorkItemsStorage, 'listShared' | 'releaseReviewCards'>;
   storage: StoredBoardsStorage;
-  /** The per-project boards: the code boards and their seeds, skills, and the cache to invalidate. */
-  boards: Pick<
-    ProjectBoardCache,
-    'describe' | 'invalidate' | 'codeRegistry' | 'codeSkills' | 'projectSkillNames' | 'seedFor'
-  >;
+  /** The per-project boards: the code boards and their seeds, skills, agents, and the cache to invalidate. */
+  boards: BoardWritesDeps['boards'];
 }
 
 type Resolved = StoredBoardScope & { userId: string };
@@ -113,7 +109,11 @@ export class BoardRoutes extends Route<BoardRoutesDeps> {
           key: row.key,
           name: row.name,
           description: row.description,
-          phases: row.phases.map(({ position: _position, ...phase }) => phase),
+          // Retired phase tools stay on the stored row for board migrations only.
+          phases: row.phases.map(({ position: _position, tools, ...phase }) => {
+            const granted = grantedTools(tools);
+            return granted ? { ...phase, tools: granted } : phase;
+          }),
           revision: row.revision,
           source: details?.source ?? 'stored',
           editable: true,

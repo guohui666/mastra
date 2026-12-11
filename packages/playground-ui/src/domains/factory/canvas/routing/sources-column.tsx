@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Notice } from '@/ds/components/Notice';
+import { SkeletonText } from '@/ds/components/Skeleton';
 import { Txt } from '@/ds/components/Txt';
 import { IconArrowUpRight } from '@/ds/icons/central/IconArrowUpRight';
 import { raisedSurfaceStyle } from '@/ds/primitives/raised-surface';
@@ -22,13 +24,16 @@ export interface IntakeSourceLane {
  */
 export function SourcesColumn({
   lanes,
-  routeList,
+  pending,
+  error,
   intakeHref,
   LinkComponent: Link,
 }: {
   lanes: readonly IntakeSourceLane[];
-  /** Intake still runs the old route list, so the order decides nothing yet. */
-  routeList: boolean;
+  /** The lanes' sources are still loading. */
+  pending: boolean;
+  /** The lanes' sources didn't load. */
+  error: boolean;
   /** The project's Work Intake settings. */
   intakeHref: string;
   LinkComponent: LinkComponent;
@@ -53,7 +58,7 @@ export function SourcesColumn({
             key={lane.event}
             data-link-source
             aria-label={lane.label}
-            className={cn(raisedSurfaceStyle, 'flex h-17 flex-col gap-1.75 rounded-2xl px-3.25 pt-2.75 pb-3')}
+            className={cn(raisedSurfaceStyle, 'flex h-17 flex-col gap-1.5 rounded-2xl p-3')}
           >
             {/* The order cards' title row height, so a link between two titles at one height runs straight. */}
             <div className="flex min-h-5.5 items-center gap-2">
@@ -62,21 +67,22 @@ export function SourcesColumn({
                 {lane.label}
               </Txt>
               {lane.filed !== undefined && (
-                <Txt as="span" variant="caption" tone="muted" className="tabular-nums">
+                <Txt as="span" variant="caption" tone="muted" numeric>
                   {lane.filed}
                 </Txt>
               )}
             </div>
             <div className="flex items-center gap-3">
               {lane.sources.map(source => (
-                <span key={source.key} className="flex items-center gap-1.25">
+                <span key={source.key} className="flex items-center gap-1.5">
                   {source.icon}
                   <Txt as="span" variant="caption" tone="muted">
                     {source.name}
                   </Txt>
                 </span>
               ))}
-              {lane.sources.length === 0 && (
+              {pending && <SkeletonText line="caption" className="h-3 w-24" />}
+              {!pending && !error && lane.sources.length === 0 && (
                 <Txt as="span" variant="caption" tone="muted">
                   No source connected
                 </Txt>
@@ -86,17 +92,17 @@ export function SourcesColumn({
         ))}
       </ul>
 
-      {/* With the old route list still in charge, the order's notice says so instead. */}
-      {!routeList && (
-        <div className="flex flex-col gap-2.5 px-3.25 pt-2">
-          <Txt as="p" variant="caption" tone="muted">
-            A new issue or pull request is offered to the boards in this order. The first rule that matches keeps it.
-          </Txt>
-          <Txt as="p" variant="caption" tone="muted">
-            After that, only its board’s card rules apply.
-          </Txt>
-        </div>
-      )}
+      {/* Under the lanes, so they stay level with the order cards they link to. */}
+      {error && <Notice variant="warning">Some sources didn’t load.</Notice>}
+
+      <div className="flex flex-col gap-2 px-3 pt-2">
+        <Txt as="p" variant="caption" tone="muted">
+          A new issue or pull request is offered to the boards in this order. The first rule that matches keeps it.
+        </Txt>
+        <Txt as="p" variant="caption" tone="muted">
+          After that, only its board’s card rules apply.
+        </Txt>
+      </div>
     </section>
   );
 }

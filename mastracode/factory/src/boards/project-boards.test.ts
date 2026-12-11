@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import type { RuleGroup } from '@internal/factory-contract';
 import { LibSQLFactoryStorage } from '@mastra/libsql';
 import { PgFactoryStorage } from '@mastra/pg';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
-import type { RuleGroup } from '../rules/rule-group.js';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { StoredBoardsStorage } from '../storage/domains/boards/base.js';
 import type { StoredBoardInput, StoredBoardScope } from '../storage/domains/boards/base.js';
 import { codeBoardOf, compileBoardDefinition } from './define-board.js';
@@ -169,7 +169,6 @@ describe.each(['libsql', ...(postgresUrl ? ['postgres'] : [])])('ProjectBoardCac
     expect(work.name).toBe('Our work');
     expect(work.phases.planning!.runner?.skill).toBe('factory-plan');
     expect(work.phases.triage!.runner?.skill).toBe('factory-triage');
-    expect(work.sourceClosed).toEqual(workBoard.sourceClosed);
     expect(described.details.get('work')).toMatchObject({ problems: [] });
   });
 
@@ -202,7 +201,6 @@ describe.each(['libsql', ...(postgresUrl ? ['postgres'] : [])])('ProjectBoardCac
     expect(work.phases.planning!.autoStartWhen).toEqual(EFFORT_LOW);
     expect(work.phases.planning!.runner?.skill).toBe('factory-plan');
     expect(work.phases.triage!.runner?.skill).toBe('factory-triage');
-    expect(work.sourceClosed).toEqual(workBoard.sourceClosed);
     expect(described.details.get('work')).toEqual({ source: 'builtin', editable: true, problems: [] });
 
     now = RECHECK_MS - 1;

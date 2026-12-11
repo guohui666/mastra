@@ -7,13 +7,12 @@ import type { FactorySandbox, FactorySandboxDescription } from '@mastra/core/wor
 import type { Context } from 'hono';
 
 import type { ProjectBoardCache } from '../boards/project-boards.js';
+import { redactBuild } from '../environment/build-history.js';
 import type { EnvironmentBuildRunner } from '../environment/build-runner.js';
 import { scheduleIdFor } from '../environment/build-schedule.js';
-import { redactCredentials } from '../environment/build.js';
 import { EnvironmentHandlers } from '../environment/handlers.js';
 import type { EnvironmentScope } from '../environment/handlers.js';
 import { ProjectEnvironment } from '../environment/project-environment.js';
-import { maskSandboxEnvValues } from '../sandbox/sandbox-env.js';
 import type { SessionRetirementCoordinator } from '../sandbox/session-retirement.js';
 import type { IntakeStorage } from '../storage/domains/intake/base.js';
 import type { FactoryProject, FactoryProjectsStorage } from '../storage/domains/projects/base.js';
@@ -140,19 +139,6 @@ export interface ProjectRoutesDeps extends RouteDependencies {
   intake?: Pick<IntakeStorage, 'ensureReady' | 'clearProjectBindings' | 'addSources'>;
   /** The per-project boards; loading a new project stores its copies of the code boards. */
   boards?: Pick<ProjectBoardCache, 'seedNewProject'>;
-}
-
-/**
- * Provider output is shown to the user; strip any clone credential and any
- * Build variable value from it first.
- */
-function redactBuild<T extends { error?: string; logs?: string[] }>(build: T, buildEnv?: Record<string, string>): T {
-  const redact = (text: string) => maskSandboxEnvValues(redactCredentials(text), buildEnv);
-  return {
-    ...build,
-    ...(build.error !== undefined ? { error: redact(build.error) } : {}),
-    ...(build.logs ? { logs: build.logs.map(redact) } : {}),
-  };
 }
 
 let warnedAdditionalProject = false;
@@ -329,6 +315,10 @@ export class ProjectRoutes extends Route<ProjectRoutesDeps> {
           // encoded; Hono hands the param back decoded.
           const buildId = context.req.param('buildId') ?? '';
           if (!buildId) return context.json({ error: 'Build not found' }, 404);
+          const query = FACTORY_ROUTE_CONTRACTS.projectEnvironmentBuildGet.querySchema.safeParse({
+            logsOffset: context.req.query('logsOffset'),
+          });
+          if (!query.success) return context.json({ error: 'invalid_logs_offset' }, 400);
           const read = await capability.runner.readContext(project.id);
           if (!read) return context.json({ error: 'no_environment' }, 404);
           // Providers answer for any id on the host's account, so the route
@@ -340,7 +330,7 @@ export class ProjectRoutes extends Route<ProjectRoutesDeps> {
               return context.json({ error: 'Build not found' }, 404);
             }
           }
-          const build = await capability.builds.get(read.ctx, read.settings, buildId);
+          const build = await capability.builds.get(read.ctx, read.settings, buildId, query.data);
           return context.json({ build: redactBuild(build, read.ctx.buildEnv) });
         },
       }),
