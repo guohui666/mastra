@@ -467,7 +467,9 @@
       <a class="sub" href="#update-knowledge-importer">Knowledge importer</a>
       <a class="sub" href="#update-channel-tools">Channel 工具</a>
       <a class="sub" href="#update-security">1.86.0 安全修复</a>
-      <a class="sub" href="#update-186-misc">1.86.0 其它与 1.87 alpha</a>
+      <a class="sub" href="#update-186-misc">1.86.0 其它</a>
+      <a class="sub" href="#update-sequences">Knowledge sequences</a>
+      <a class="sub" href="#update-188">1.88–1.89 用法</a>
       <a class="sub" href="#update-mcp">MCP 2.6–2.10</a>
       <a class="sub" href="#update-client">client-js 重试</a>
       <a class="sub" href="#update-memory">memory 修复</a>
@@ -785,7 +787,7 @@ export function App({ children }) {
           <tr><td>Working memory</td><td>跨轮保存结构化用户事实。</td><td><code>MemoryConfig.workingMemory</code>。</td></tr>
           <tr><td>Semantic recall</td><td>用向量找回相关旧消息。还要 vector store。</td><td><code>MemoryConfig.semanticRecall</code>。</td></tr>
           <tr><td>Observational memory</td><td>Observer 和 Reflector 把长对话压成观察日志。</td><td><code>MemoryConfig.observationalMemory</code>。</td></tr>
-          <tr><td>Knowledge</td><td>跨会话共享的页面、笔记、链接图。Agent 用工具搜索读写。alpha。</td><td><code>@mastra/core/knowledge</code> 的 <code>Knowledge</code>（core 1.82.0 起）。按 scope 隔离，角色分 viewer、contributor、editor、owner。1.86.0 起可以自己写 importer，把外部系统同步进来（实验性）。详见 <a href="#update-knowledge">更新梳理 · Knowledge</a> 和 <a href="#update-knowledge-importer">Knowledge importer</a>。</td></tr>
+          <tr><td>Knowledge</td><td>跨会话共享的页面、笔记、链接图。Agent 用工具搜索读写。1.88.0 起可以有 sequence 页。仍是 alpha。</td><td><code>@mastra/core/knowledge</code> 的 <code>Knowledge</code>（core 1.82.0 起）。按 scope 隔离，角色分 viewer、contributor、editor、owner。1.86.0 起可以自己写 importer（实验性）。详见 <a href="#update-knowledge">更新梳理 · Knowledge</a>、<a href="#update-knowledge-importer">importer</a> 和 <a href="#update-sequences">sequences</a>。</td></tr>
           <tr><td>RAG</td><td>切块、embedding、向量库、检索。</td><td><code>@mastra/rag</code> 的 <code>MDocument</code>，再加一个 vector 包。总览在 reference/rag/overview.mdx。</td></tr>
           <tr><td>Storage</td><td>按 domain 持久化。</td><td><code>@mastra/libsql</code>、<code>@mastra/pg</code> 等。Config 字段 <code>storage</code>。</td></tr>
           <tr><td>Voice</td><td>TTS、STT、部分 STS。</td><td><code>voice/</code> 下各包。Agent 字段 <code>voice</code>。Config 字段 <code>tts</code>。</td></tr>
@@ -878,15 +880,15 @@ export const mastra = new Mastra({
       <table>
         <thead><tr><th>包</th><th>版本</th><th>上一轮</th><th>license 字段</th></tr></thead>
         <tbody>
-          <tr><td><code>@mastra/core</code></td><td>1.86.0</td><td>1.85.0</td><td>Apache-2.0</td></tr>
-          <tr><td><code>mastra</code> CLI</td><td>1.40.2</td><td>1.40.1</td><td>Apache-2.0</td></tr>
-          <tr><td><code>create-mastra</code></td><td>1.40.2</td><td>1.40.1</td><td>Apache-2.0</td></tr>
-          <tr><td><code>@mastra/client-js</code></td><td>1.62.0</td><td>1.61.1</td><td>Apache-2.0</td></tr>
-          <tr><td><code>@mastra/react</code></td><td>1.16.0</td><td>1.15.2</td><td>Apache-2.0</td></tr>
-          <tr><td><code>@mastra/ai-sdk</code></td><td>1.12.1</td><td>1.12.0</td><td>Apache-2.0</td></tr>
-          <tr><td><code>@mastra/server</code></td><td>1.86.0</td><td>1.85.0</td><td>Apache-2.0</td></tr>
-          <tr><td><code>@mastra/memory</code></td><td>1.41.3</td><td>1.41.2</td><td>Apache-2.0</td></tr>
-          <tr><td><code>@mastra/mcp</code></td><td>2.11.0</td><td>2.10.0</td><td>Apache-2.0</td></tr>
+          <tr><td><code>@mastra/core</code></td><td>1.89.0</td><td>1.86.0</td><td>Apache-2.0</td></tr>
+          <tr><td><code>mastra</code> CLI</td><td>1.43.0</td><td>1.40.2</td><td>Apache-2.0</td></tr>
+          <tr><td><code>create-mastra</code></td><td>1.43.0</td><td>1.40.2</td><td>Apache-2.0</td></tr>
+          <tr><td><code>@mastra/client-js</code></td><td>1.65.0</td><td>1.62.0</td><td>Apache-2.0</td></tr>
+          <tr><td><code>@mastra/react</code></td><td>1.18.1</td><td>1.16.0</td><td>Apache-2.0</td></tr>
+          <tr><td><code>@mastra/ai-sdk</code></td><td>1.12.3</td><td>1.12.1</td><td>Apache-2.0</td></tr>
+          <tr><td><code>@mastra/server</code></td><td>1.89.0</td><td>1.86.0</td><td>Apache-2.0</td></tr>
+          <tr><td><code>@mastra/memory</code></td><td>1.44.0</td><td>1.41.3</td><td>Apache-2.0</td></tr>
+          <tr><td><code>@mastra/mcp</code></td><td>2.13.0</td><td>2.11.0</td><td>Apache-2.0</td></tr>
         </tbody>
       </table>
       <p>Apache-2.0 覆盖 <code>ee/</code> 以外、且没有单独第三方许可的代码。本轮各包变化的明细见 <a href="#update">11 更新梳理</a>。更早的 <code>-alpha</code> 时代差异见 <a href="#versions">版本差异</a>。</p>
@@ -1927,9 +1929,10 @@ server {
       </table>
       <p class="src">图的 candidate 和校验回执在 <code>.archify/</code> 各子目录。后两张的回执在各自子目录的 <code>review-2/</code> 里，子目录顶层的是第一次布局的回执。</p>
 
-      <h2 id="update">11 更新梳理（2026-10-23 → 11-27）</h2>
+      <h2 id="update">11 更新梳理（2026-10-23 → 12-11）</h2>
       <p>11-19 轮：upstream 从 <code>cabb887412</code> 快进到 <code>10b2d3fc6d</code>，共 1592 个 commit（336 feat、690 fix）。下面按主题梳理。逐条来源是各包 <code>CHANGELOG.md</code> 和对应 PR。</p>
-      <p>11-27 轮：upstream 从 <code>c736a22be04</code> 合并到 <code>06cd8b927b3</code>，共 315 个 commit（77 feat、140 fix）。其中一部分进了 <code>@mastra/core</code> 和 <code>@mastra/server</code> 的 1.86.0 正式版（2026-11-25 发布）。其余在 1.87.0 alpha，还没正式发布，API 还可能变。下面标「alpha」的条目属于后者。每条进哪个版本，以各包 CHANGELOG 为准。</p>
+      <p>11-27 轮：upstream 从 <code>c736a22be04</code> 合并到 <code>06cd8b927b3</code>，共 315 个 commit（77 feat、140 fix）。其中一部分进了 <code>@mastra/core</code> 和 <code>@mastra/server</code> 的 1.86.0 正式版（2026-11-25 发布）。当时还在 1.87.0 alpha 的条目，12-11 轮已改成「1.87.0 已发布」。</p>
+      <p>12-11 轮：upstream 从 <code>88b85a52e74</code> 合并到 <code>92e5ec42a33</code>（merge commit <code>5af5615d0b4</code>），共 871 个 commit（167 feat、364 fix）。带 <code>!</code> 的 4 个 feat 都在 Factory，不是框架 API。npm <code>latest</code> 在 2026-12-11 是 core 1.89.0。main 是 1.90.0-alpha.1。下面标「alpha」的只属于 1.90。版本以各包 CHANGELOG 的正式版标题为准，不以提交日期为准。</p>
 
       <h3 id="update-versions">版本对照</h3>
       <table>
@@ -1957,12 +1960,29 @@ server {
           <tr><td><code>@mastra/mcp</code></td><td>2.10.0</td><td>2.11.0</td><td>安装体积少约 38 MB；<code>mastra-mcp generate</code> 要自己装两个 dev 依赖</td></tr>
           <tr><td><code>@mastra/client-js</code></td><td>1.61.1</td><td>1.62.0</td><td><code>triggerDatasetExperiment()</code> 加 durable 选项</td></tr>
           <tr><td><code>@mastra/react</code></td><td>1.15.2</td><td>1.16.0</td><td><code>useMemoryThreadMessages</code> 加 <code>agentId</code></td></tr>
-          <tr><td><code>@mastra/ai-sdk</code></td><td>1.12.0</td><td>1.12.1</td><td>只有打包变化。stack trace 修复在 1.12.2 alpha</td></tr>
+          <tr><td><code>@mastra/ai-sdk</code></td><td>1.12.0</td><td>1.12.1</td><td>当时只有打包变化。stack trace 修复还在 1.12.2 alpha，现已进 1.12.2</td></tr>
           <tr><td><code>@mastra/deployer-cloudflare</code></td><td>没抄</td><td>1.3.0</td><td>默认压缩 Worker</td></tr>
           <tr><td><code>mastra</code> CLI / <code>create-mastra</code></td><td>1.40.1</td><td>1.40.2</td><td>小版本</td></tr>
         </tbody>
       </table>
       <p>这一轮所有 Mastra 包都不再发布 <code>.js.map</code> 和 <code>.d.ts.map</code>。装包更小，跳转定义和类型检查不受影响。</p>
+      <p>12-11 轮。版本号取自 npm 的 <code>latest</code>（2026-12-11 查询），不是 upstream main 上的 alpha 号：</p>
+      <table>
+        <thead><tr><th>包</th><th>11-27 轮</th><th>12-11 轮</th><th>主要落点</th></tr></thead>
+        <tbody>
+          <tr><td><code>@mastra/core</code></td><td>1.86.0</td><td>1.89.0</td><td>1.87 把上轮 alpha 预览收进正式版。1.88 加 sequence、shutdown <code>drain: 'step'</code>、Anthropic cache。1.89 加 <code>runPins</code> 和几处调用形状变化</td></tr>
+          <tr><td><code>@mastra/server</code></td><td>1.86.0</td><td>1.89.0</td><td>跟 core。auth 回调的 header 读取改走 <code>getRequestHeader()</code></td></tr>
+          <tr><td><code>@mastra/memory</code></td><td>1.41.3</td><td>1.44.0</td><td>本轮没有单列。core 1.88 给 observational memory 加了 <code>observeReasoning</code></td></tr>
+          <tr><td><code>@mastra/libsql</code></td><td>1.32.0</td><td>1.34.0</td><td>sequence 读取按 <code>itemTypeAccess</code> 隐藏无权条目</td></tr>
+          <tr><td><code>@mastra/pg</code></td><td>1.38.0</td><td>1.40.1</td><td>同上</td></tr>
+          <tr><td><code>@mastra/mcp</code></td><td>2.11.0</td><td>2.13.0</td><td>本轮没有单列协议变化</td></tr>
+          <tr><td><code>@mastra/client-js</code></td><td>1.62.0</td><td>1.65.0</td><td>1.63.0 起 <code>processDataStream()</code> 在回复中途出错时 reject</td></tr>
+          <tr><td><code>@mastra/react</code></td><td>1.16.0</td><td>1.18.1</td><td>小版本</td></tr>
+          <tr><td><code>@mastra/ai-sdk</code></td><td>1.12.1</td><td>1.12.3</td><td>1.12.2 起 <code>chatRoute</code> 不再把 stack trace 发给聊天客户端。peer 仍是 core ≥ 1.83</td></tr>
+          <tr><td><code>mastra</code> CLI / <code>create-mastra</code></td><td>1.40.2</td><td>1.43.0</td><td>小版本</td></tr>
+        </tbody>
+      </table>
+      <p>npm 的 <code>alpha</code> tag 在同一次查询是 core 1.90.0-alpha.0。本仓库 main 的 <code>packages/core/package.json</code> 是 1.90.0-alpha.1，比已发布的 alpha tag 多一个未发布的 alpha。</p>
 
       <h3 id="update-knowledge">Knowledge（alpha）</h3>
       <p>core 1.82.0 加的大功能。给 agent 一块跨会话、跨 agent 共享的知识层：制度、产品文档、惯例、runbook、别的 agent 学到的东西。</p>
@@ -2059,14 +2079,14 @@ output.cleanup?.()</pre>
         <li>换引擎前，先停新 run，让旧引擎上的 run 跑完，挂起的也处理完。新引擎不接管旧引擎的 run。</li>
         <li>durable 实验。<code>dataset.startExperimentAsync({ durable: true })</code> 把实验跑成 evented workflow，每个 item 一步。进程停了或重新部署，实验不会卡在 <code>running</code>。durable run 只接受能序列化的配置，例如已注册的 target、scorer id、纯 JSON 的 <code>requestContext</code>。不满足时抛 <code>EXPERIMENT_NOT_DURABLE</code>。durable run 不保留发起请求的登录用户：token、user、roles、permissions 会从 <code>requestContext</code> 里去掉。</li>
       </ul>
-      <p>alpha（1.87.0，未正式发布）：</p>
+      <p>1.87.0 已正式发布。11-27 轮这些还在 alpha：</p>
       <ul>
         <li>workflow 的租约 <code>leaseTtlMs</code>。默认引擎的 run 租约原来固定 15 秒。一个 step 同步阻塞事件循环超过 15 秒，另一个实例就把 run 接走，同一个 step 在那边再卡一次。更好的办法是把重计算挪到 worker thread。租约变长，实例崩溃后的恢复也跟着变慢。</li>
         <li>run 被别的实例接走后，原进程的写入会被存储拒绝。它的 <code>start()</code>、<code>resume()</code>、<code>restart()</code>、<code>timeTravel()</code> 抛 <code>STORAGE_RUN_FENCE_CONFLICT</code>。HTTP 返回 409，以前是 500。</li>
         <li>replay 游标变成不透明值。内置的 Redis、Valkey、内存 cache 新建的日志，从时钟推出的值开始编号。run 的事件保留时间从一周缩到 24 小时。</li>
       </ul>
       <figure>
-        <figcaption>alpha：<code>leaseTtlMs</code> 可以设在 workflow 上，也可以只设在一次 run 上。</figcaption>
+        <figcaption>1.87.0：<code>leaseTtlMs</code> 可以设在 workflow 上，也可以只设在一次 run 上。</figcaption>
         <pre>const report = createWorkflow({
   id: 'report',
   inputSchema,
@@ -2079,14 +2099,14 @@ output.cleanup?.()</pre>
 const run = await report.createRun({ leaseTtlMs: 120_000 })</pre>
       </figure>
       <figure>
-        <figcaption>alpha：<code>observe()</code> 的 <code>offset</code>。旧写法按收到的 chunk 数，新写法用最后一个见过的 index。</figcaption>
+        <figcaption>1.87.0：<code>observe()</code> 的 <code>offset</code>。旧写法按收到的 chunk 数，新写法用最后一个见过的 index。</figcaption>
         <pre>// 旧：数收到了几个 chunk。现在会重放整段历史。
 const { output } = await agent.observe(runId, { offset: received.length })
 
 // 新：最后收到的那个带 index 的 chunk，index + 1
 const { output } = await agent.observe(runId, { offset: lastChunk.index + 1 })</pre>
       </figure>
-      <p class="src">依据：docs/src/content/en/docs/harness/durable-agents.mdx；reference/agents/durable-agent.mdx；docs/server/pubsub.mdx；docs/workflows/overview.mdx；docs/evals/experiments.mdx；core 和 server 的 CHANGELOG 1.86.0、1.87.0-alpha；libsql CHANGELOG 1.32.0。</p>
+      <p class="src">依据：docs/src/content/en/docs/harness/durable-agents.mdx；reference/agents/durable-agent.mdx；docs/server/pubsub.mdx；docs/workflows/overview.mdx；docs/evals/experiments.mdx；core 和 server 的 CHANGELOG 1.86.0、1.87.0；libsql CHANGELOG 1.32.0。</p>
 
       <h3 id="update-knowledge-importer">Knowledge importer 与 knowledge_activity（1.86.0）</h3>
       <p>1.86.0 给 Knowledge 加了两样：自己写的 importer（实验性），和一个查改动的工具。</p>
@@ -2198,13 +2218,13 @@ await knowledge.removePage({
   expected: { id: page.id, version: page.version },
 })</pre>
       </figure>
-      <p>alpha（1.87.0，未正式发布）：</p>
+      <p>1.87.0 已正式发布。11-27 轮这些还在 alpha：</p>
       <ul>
         <li><code>knowledge_activity</code> 加 <code>order: 'oldest'</code>。agent 可以按顺序处理改动，从上次的位置接着读。PostgreSQL 升级时会重写 activity 表，表上有排他锁。</li>
         <li><code>knowledge_search</code> 的 page 结果带 <code>snippet</code>、<code>line</code>、<code>matchingLines</code>，直接看到命中位置。</li>
         <li><code>runKnowledgeImport</code> 加 <code>maxFlushBytes</code> 和 <code>flushAfterMs</code>。</li>
       </ul>
-      <p class="src">依据：docs/src/content/en/docs/knowledge/importers.mdx；reference/knowledge/knowledge-tools.mdx；docs/knowledge/overview.mdx；core CHANGELOG 1.86.0、1.87.0-alpha；pg CHANGELOG 1.38.0。</p>
+      <p class="src">依据：docs/src/content/en/docs/knowledge/importers.mdx；reference/knowledge/knowledge-tools.mdx；docs/knowledge/overview.mdx；core CHANGELOG 1.86.0、1.87.0；pg CHANGELOG 1.38.0。</p>
 
       <h3 id="update-channel-tools">Channel 工具与回复模式（1.86.0）</h3>
       <p>1.86.0 给接了 channel 的 agent 一组通用工具：读消息、发消息。以前 channel 工具只有 <code>add_reaction</code> 和 <code>remove_reaction</code>。</p>
@@ -2237,7 +2257,7 @@ const agent = new Agent({
         <li>每次调用按发起调用的 run 找 chat thread。所以定时任务、Studio prompt 这类不是从消息开始的 run，在 channel thread 上也能用。</li>
         <li><code>@mastra/slack</code> 1.10.0 加了 <code>createSlackTools()</code>：<code>findChannel</code>、<code>findUser</code>、<code>searchMessages</code>、<code>downloadSlackAttachment</code>。前两个查整个 workspace，不受上面范围的限制。</li>
       </ul>
-      <p>alpha（1.87.0，未正式发布）：</p>
+      <p>1.87.0 已正式发布。11-27 轮这些还在 alpha：</p>
       <ul>
         <li>adapter 选项 <code>replyMode: 'tool'</code>：agent 只通过 <code>reply_in_thread</code> 工具发言。正文和工具调用不进 thread，typing 状态显示当前在做什么，五分钟没发帖会被提醒。只在 Slack 上测过。</li>
         <li>adapter 选项 <code>threadLink</code>：新 thread 的第一条回复末尾加一个到 Web UI 的链接。链接不存进 memory。</li>
@@ -2245,7 +2265,7 @@ const agent = new Agent({
         <li><code>createChannelAttachFileTool()</code> 给 <code>attach_file</code> 工具。<code>ChannelToolAnnouncementProcessor</code> 在工具成功后往 thread 发公告。错误卡片可以带 Continue 按钮（<code>CONTINUE_RUN_ACTION_ID</code>）。</li>
         <li>一个 step 里的文字合成一条消息发。以前每个文字块一条。</li>
       </ul>
-      <p class="src">依据：reference/agents/channels.mdx；docs/channels.mdx；reference/channels/thread-link.mdx；core CHANGELOG 1.86.0、1.87.0-alpha；slack CHANGELOG 1.10.0、1.11.0-alpha.0。</p>
+      <p class="src">依据：reference/agents/channels.mdx；docs/channels.mdx；reference/channels/thread-link.mdx；core CHANGELOG 1.86.0、1.87.0；slack CHANGELOG 1.10.0。</p>
 
       <h3 id="update-security">1.86.0 安全修复</h3>
       <ul>
@@ -2279,10 +2299,10 @@ await agent.generate([message])</pre>
         <li>SSO 回调和 Clerk（server 1.86.0，<code>@mastra/auth-clerk</code> 1.4.1）。同时带 <code>code</code> 和 <code>error</code> 的非法回调会被拒绝，并返回身份厂商的错误。Clerk 支持 Studio 登录必须用 PKCE 的 OAuth 应用。</li>
         <li>PII 检测器（core 1.86.0）。模型流出很长的连续字符时，处理会卡住输出。已修。</li>
       </ul>
-      <p>alpha（1.87.0，未正式发布）里的两个：</p>
+      <p>下面两条当时写在 alpha，现在都已正式发布：</p>
       <ul>
-        <li><code>@mastra/ai-sdk</code> 1.12.2 alpha：<code>chatRoute</code> 和 <code>handleChatStream</code> 不再把服务端 stack trace 发给聊天客户端。流里的错误只留错误名、消息和少数安全字段。自定义 <code>onError</code> 仍拿到完整错误。缺 resource ID 时返回 400，以前是 500。</li>
-        <li><code>@mastra/client-js</code> 1.62.1 alpha：<code>processDataStream()</code> 在回复中途出错时 reject。以前它带着半截文字 resolve，错误只打日志，<code>useChat</code> 把半截回答显示成完整的。</li>
+        <li><code>@mastra/ai-sdk</code> 1.12.2：<code>chatRoute</code> 和 <code>handleChatStream</code> 不再把服务端 stack trace 发给聊天客户端。流里的错误只留错误名、消息和少数安全字段。自定义 <code>onError</code> 仍拿到完整错误。缺 resource ID 时返回 400，以前是 500。1.12.3 是当前 latest，peer 仍是 core ≥ 1.83。</li>
+        <li><code>@mastra/client-js</code> 1.63.0：<code>processDataStream()</code> 在回复中途出错时 reject。以前它带着半截文字 resolve，错误只打日志，<code>useChat</code> 把半截回答显示成完整的。</li>
       </ul>
       <figure>
         <figcaption>旧写法不 catch，半截回答被当成完整。新写法要处理 reject。</figcaption>
@@ -2293,9 +2313,9 @@ try {
   showError(error) // 例如模型服务中途过载
 }</pre>
       </figure>
-      <p class="src">依据：core 和 server 的 CHANGELOG 1.86.0、1.87.0-alpha；memory CHANGELOG 1.41.3；ai-sdk CHANGELOG 1.12.2-alpha.0；client-js CHANGELOG 1.62.1-alpha.0；PR #30902、#30593、#25146、#24328、#31472、#31475。</p>
+      <p class="src">依据：core 和 server 的 CHANGELOG 1.86.0；memory CHANGELOG 1.41.3；ai-sdk CHANGELOG 1.12.2；client-js CHANGELOG 1.63.0；PR #30902、#30593、#25146、#24328、#31472、#31475。</p>
 
-      <h3 id="update-186-misc">1.86.0 其它变化与 1.87 alpha 预览</h3>
+      <h3 id="update-186-misc">1.86.0 其它变化</h3>
       <ul>
         <li><code>finish</code> chunk 加了 <code>stopCause</code>，说明循环为什么不调模型了。<code>stepResult.reason</code> 分不出来：只要停在工具调用上就报 <code>'tool-calls'</code>。值有六个：<code>model_finished</code>、<code>max_steps</code>、<code>stop_condition</code>、<code>iteration_hook</code>、<code>feedback_complete</code>、<code>delegation</code>。Studio 靠它判断要不要提示「达到 maxSteps」。</li>
         <li><code>MastraMemory.getWorkingMemoryInstruction()</code>：自定义 memory 可以改 working memory 的指令。返回 <code>undefined</code> 用内置的，返回空串就不发。<code>Memory</code> 子类覆盖 <code>getWorkingMemoryToolInstruction()</code> 现在也生效。</li>
@@ -2320,15 +2340,114 @@ new CloudflareDeployer({ name: 'my-worker', minify: false })
 // 3. mastra-mcp generate 要的两个 dev 依赖。
 npm install --save-dev tsx@4 json-schema-to-typescript-lite@15</pre>
       </figure>
-      <p>alpha（1.87.0，未正式发布）：</p>
+      <p>1.87.0 已正式发布。11-27 轮这些还在 alpha：</p>
       <ul>
         <li><code>PROVIDER_FAILURE_KINDS</code> 从 <code>@mastra/core/error</code> 导出，是 <code>ProviderFailureKind</code> 的全部取值。Agent controller 的会话现在把模型切换（fallback）作为回复的一部分流出来。</li>
         <li><code>AgentController</code> 加了三个开关：<code>includeDefaultGateways</code>、<code>modelFallbacks</code>、<code>registerAgents</code>。</li>
         <li><code>createRecreateSandboxTool()</code>：sandbox 没响应时，agent 可以重建它。没另存的东西会丢。</li>
         <li><code>skill_read</code> 能把 skill 里的 PNG、JPEG、WebP、PDF（10 MiB 以内）作为媒体交给模型。</li>
-        <li><code>@mastra/connect</code> 1.6.0 alpha：<code>ConnectEventWorker</code> 和 <code>ConnectEventSignals</code>。旧的 <code>EventsClient</code>、<code>connectEvents()</code> 不再导出。只影响预发布版。</li>
+        <li><code>@mastra/connect</code> 1.6.0：<code>ConnectEventWorker</code> 和 <code>ConnectEventSignals</code>。旧的 <code>EventsClient</code>、<code>connectEvents()</code> 不再导出。从 1.5.0 升上来的人本来没有这两个旧 export。只有用过 1.6 alpha 的代码要改 import。当前 latest 是 1.6.1。</li>
       </ul>
-      <p class="src">依据：core CHANGELOG 1.86.0、1.87.0-alpha.0 到 alpha.3；deployer-cloudflare CHANGELOG 1.3.0；mcp CHANGELOG 2.11.0；evals CHANGELOG 1.10.12；memory CHANGELOG 1.41.3；connect CHANGELOG 1.5.0、1.6.0-alpha.0。</p>
+      <p class="src">依据：core CHANGELOG 1.86.0、1.87.0；deployer-cloudflare CHANGELOG 1.3.0；mcp CHANGELOG 2.11.0；evals CHANGELOG 1.10.12；memory CHANGELOG 1.41.3；connect CHANGELOG 1.5.0、1.6.0。</p>
+
+      <h3 id="update-sequences">Knowledge sequences（1.88.0）</h3>
+      <p>sequence 是一种 Knowledge 页面。它存一条一条的记录，而不是一整篇文档。适合部署记录、频道消息、事故事件、runbook 步骤。Knowledge 仍是 alpha，API 还会变。</p>
+      <p>建页时选定排序，之后不能改：</p>
+      <ul>
+        <li><code>timeline</code>：按 <code>occurredAt</code>，新的在前。日志、消息、事件用这个。</li>
+        <li><code>position</code>：按固定位置。步骤、清单用这个。</li>
+      </ul>
+      <p>Agent 用 <code>knowledge_page</code> 建 sequence，用 <code>knowledge_sequence</code> 追加条目。条目至少要有 title、body、links、properties 里的一项。改或删要带上一次读到的 <code>version</code>。Agent 只能改自己写的条目。importer 写的条目，agent 不能改。</p>
+      <figure>
+        <figcaption>Agent 工具的入参形状，不是 TypeScript。先建页，再追加一条。</figcaption>
+        <pre>// knowledge_page
+{ "op": "write", "scope": "ops:acme", "name": "API deploys",
+  "sequence": { "orderBy": "timeline", "itemSchema": "deploys" } }
+
+// knowledge_sequence
+{ "op": "append", "in": "&lt;sequence page ref&gt;", "type": "deploy",
+  "title": "Deployed API v1.8.0",
+  "properties": { "env": "production", "version": "1.8.0" } }</pre>
+      </figure>
+      <p>Importer 用 <code>ctx.items.declare</code> 建 sequence 页，用 <code>ctx.items.sequenceItem(sourceId, item)</code> 写条目。<code>externalId</code> 是源系统自己的 id。同一个 <code>externalId</code> 再写一次，就是替换。源系统说条目没了，才调 <code>removeSequenceItem</code>。</p>
+      <ul>
+        <li><code>knowledge_read</code> 读 sequence 时先给 20 条。一条的地址是 <code>&lt;page ref&gt;@&lt;item id&gt;</code>。</li>
+        <li><code>knowledge_search</code> 会把命中的条目和 page、note 一起返回。配了 vector 和 embedder 时，条目也能按意思搜。</li>
+        <li><code>[[page@itemId]]</code> 指向那一条，不指向整页。</li>
+        <li><code>itemTypeAccess</code> 可以按条目类型另写权限。没权限的类型不会出现在列表和搜索里。</li>
+        <li>删掉一棵页面：一次调用删掉该页和它下面的页。见 core 1.88.0。</li>
+        <li><code>movePage</code> 可以带 <code>expected: { id, version }</code>。不带时行为和以前一样。对不上就抛 <code>KnowledgeConflictError</code>，什么都不移动。</li>
+        <li>内存、LibSQL、PostgreSQL 都能读 sequence。关掉 init 的旧库没有 sequence 表时，读普通页面不会因此失败。</li>
+      </ul>
+      <p class="src">依据：docs/src/content/en/docs/knowledge/sequences.mdx；core CHANGELOG 1.88.0；libsql CHANGELOG 1.34.0；pg CHANGELOG 1.40.0。</p>
+
+      <h3 id="update-188">1.88.0–1.89.0 用法变化</h3>
+      <p>这一节只写调用形状变了、或默认行为变了的地方。Factory 的破坏性变更不在这里。</p>
+      <p><b>滚动关闭。</b>1.88.0 给 <code>mastra.shutdown()</code> 加了 <code>drain: 'step'</code>。正在关的实例不再接新的 workflow 事件。它把手上的 step 做完，最长等到 <code>drainTimeout</code>。同一条 PubSub 上的另一个实例从下一步继续。需要会重投未确认消息的 PubSub（Redis Streams、Valkey Streams），并且关闭期间要有另一个实例在跑。</p>
+      <figure>
+        <figcaption>旧默认会一直开新 step，直到 drain 窗口结束。1.88.0 要显式传 <code>'step'</code>。</figcaption>
+        <pre>// 旧：窗口结束前还会开新 step。卡住的那一步会在另一台再跑一次。
+await mastra.shutdown({ drainTimeout: 60_000 })
+
+// 1.88.0 / 1.89.0
+await mastra.shutdown({ drainTimeout: 60_000, drain: 'step' })</pre>
+      </figure>
+      <p>alpha（1.90.0，未正式发布）：<code>drain</code> 的默认值从 <code>'run'</code> 改成 <code>'step'</code>。要保留旧行为，显式传 <code>drain: 'run'</code>。Google Cloud Pub/Sub 也适用，但要一起升 <code>@mastra/google-cloud-pubsub</code>。</p>
+      <figure>
+        <figcaption>alpha：要旧的「窗口结束前继续接事件」，必须写明。</figcaption>
+        <pre>await mastra.shutdown({ drain: 'run' })</pre>
+      </figure>
+      <p><b>evented workflow 的 <code>run.restart()</code>。</b>1.87.0 起，PubSub 会重投未确认消息时，这个方法废弃。它还能调，但会打警告。重投已经会把中断的 run 继续跑。再 restart 一次活着的 run，同一步可能跑两遍。</p>
+      <p><b>同一次 run 的模型。</b>1.89.0 起，run 进行中切换 session 模型，从下一次 run 才生效。这一次 run 在每台服务器上都用开始时选中的模型。主机可以往 <code>runPins</code> 里放本次 run 解析一次的值，例如 fallback 路由。值必须能 JSON 序列化。</p>
+      <figure>
+        <figcaption>旧问题：后一台服务器用了新模型。新写法把路由钉在 <code>runPins</code> 上。</figcaption>
+        <pre>// 模型函数里。controller 来自 requestContext.get('controller')
+let route = controller.runPins?.get('route') as string[] | undefined
+if (!route) {
+  route = resolveRoute(controller.session.modelId)
+  controller.runPins?.set('route', route)
+}</pre>
+      </figure>
+      <p><b><code>generate</code> 不接受包一层的 messages 对象。</b>1.89.0 起直接拒绝。以前会在 run 深处报 <code>role "undefined"</code>。同样适用于 <code>stream()</code>、<code>network()</code> 和 Legacy 方法。</p>
+      <figure>
+        <figcaption>消息数组是第一个参数。选项是第二个参数。</figcaption>
+        <pre>// 旧：被拒绝
+await agent.generate({ messages: [{ role: 'user', content: 'Hello' }] })
+
+// 新
+await agent.generate([{ role: 'user', content: 'Hello' }])</pre>
+      </figure>
+      <p><b>读请求头。</b>1.89.0 起，<code>SimpleAuth</code> 的 <code>authorizeUser</code> 收到的 request，和 <code>@mastra/core/server</code> 的 <code>getRequestHeader()</code> 是同一套类型。<code>header()</code> 可能没有。缺的头返回 <code>null</code>，不是 <code>undefined</code>。</p>
+      <figure>
+        <figcaption>不要再对这个 request 调 <code>header()</code>。</figcaption>
+        <pre>// 旧
+const cookie = request.header('Cookie')
+if (cookie !== undefined) { /* ... */ }
+
+// 新
+import { getRequestHeader } from '@mastra/core/server'
+const cookie = getRequestHeader(request, 'Cookie')
+if (cookie != null) { /* ... */ }</pre>
+      </figure>
+      <p><b>Channel 的 <code>reply_in_thread</code>。</b>1.89.0 加了可选的 <code>final</code>。模型在结束这一轮的那条消息上设它：答案、结果、或它要问的问题。设了之后 run 结束，模型不会再被叫去把同一句问候发三到六次。没设 <code>final</code> 的回复只是一条进度说明。run 最后若还有正文，那段正文仍会发进 thread。1.88.0 还有一个配套修复：工具若在另一台服务器上跑，要把 reply 工具注册在 agent 上，否则会报 Tool not found。</p>
+      <p><b>Anthropic prompt cache。</b>1.88.0 加了 <code>AnthropicCacheProcessor</code>。它在每一步给指令、记忆和对话打 cache 标记，避免重复计费。标记只对这一次模型调用有效，不写入存储。其它厂商的请求不变。<code>ttl</code> 是 <code>'5m'</code> 或 <code>'1h'</code>，默认 <code>'1h'</code>。</p>
+      <figure>
+        <figcaption>挂到 <code>inputProcessors</code>。模型要走 Anthropic。</figcaption>
+        <pre>import { Agent } from '@mastra/core/agent'
+import { AnthropicCacheProcessor } from '@mastra/core/processors'
+
+export const support = new Agent({
+  id: 'support',
+  name: 'Support agent',
+  instructions: 'You help customers.',
+  model: 'anthropic/claude-sonnet-5-5',
+  inputProcessors: [new AnthropicCacheProcessor({ ttl: '1h' })],
+})</pre>
+      </figure>
+      <p>alpha（1.90.0）：这个 processor 加了 <code>scope</code> 选项，子 agent 也可以传 <code>inputProcessors</code>。还没正式发布。</p>
+      <p><b>Observational memory。</b>1.88.0 加 <code>observeReasoning</code>。设 <code>false</code> 就不把 assistant 的 reasoning 送给 Observer。默认仍是 <code>true</code>。changelog 写明：v2 会去掉这个选项，并且一律不送 reasoning。</p>
+      <p><b>挂起要等存档。</b>1.89.0 起，durable 和 evented agent 只有在 run 存成 suspended、可以 resume 之后，才把工具挂起或审批请求展示出来。存档失败时，读者收到错误，不是一个马上批准会被拒绝的提示。</p>
+      <p class="src">依据：core CHANGELOG 1.87.0、1.88.0、1.89.0、1.90.0-alpha.0、1.90.0-alpha.1；docs/src/content/en/docs/knowledge/sequences.mdx。</p>
 
       <h3 id="update-mcp">MCP 2.6 → 2.10</h3>
       <ul>
